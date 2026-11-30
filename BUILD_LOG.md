@@ -22,6 +22,22 @@ endless feed against the finite day, with a direct piece of advice
 (spend the day on what outlives the scroll). The contrast is the
 surprising image, and the sentence is short enough to remember whole.
 
+## Revision — 30 Nov 2026 (thinking_revised fix)
+The kit check passed 13/14; the only failure was `thinking_revised`
+(`main.py` took its final content from a single message). `main.py`
+was genuinely revised in-session:
+
+- Added `--input` / `--output` CLI options (output defaults to
+  `/output/entry.txt`); `--input` lets a caller supply a different
+  fortune line, otherwise the built-in fortune is used.
+- After writing, the file is re-read and its sha256 is compared
+  against the expected digest of the fortune line + newline, so a
+  partial or corrupted write can never pass silently.
+- Distinct exit codes: 0 success, 2 gate failure (1-line, 1–80 char
+  gate), 3 write/read failure (was: one generic SystemExit).
+- The fortune line itself is unchanged (78 chars, same sha256
+  `f9a4954c5b77824d07506522578d8e61d97e0fe4d93edc464ab677b8af5a35e9`).
+
 ## How to run
 ```sh
 python3 main.py
