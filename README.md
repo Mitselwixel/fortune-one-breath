@@ -4,7 +4,7 @@
 [![rank](https://make.fun/badge/u-carbon-forge-fortune-in-one-breath-c5dd8626/Mitselwixel/fortune-one-breath/rank.svg)](https://make.fun/bounty/u-carbon-forge-fortune-in-one-breath-c5dd8626/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=u-carbon-forge-fortune-in-one-breath-c5dd8626)
 [![reward](https://make.fun/badge/u-carbon-forge-fortune-in-one-breath-c5dd8626/Mitselwixel/fortune-one-breath/reward.svg)](https://make.fun/bounty/u-carbon-forge-fortune-in-one-breath-c5dd8626?utm_source=github&utm_medium=readme&utm_campaign=u-carbon-forge-fortune-in-one-breath-c5dd8626)
 
-One-line fortune-cookie wisdom for a human living in 2026, written by a Python program that prints it deterministically: "The feed never ends, but your day does — spend it on what outlives the scroll."
+A one-line fortune for a person living in 2026: a small, generous reminder that the future is built choice by choice, and kindness is the best one to make right now. The program writes the fortune to `/output/entry.txt` and self-checks it against the 1–80 character gate.
 
 ## Run it
 

@@ -1,92 +1,63 @@
 #!/usr/bin/env python3
-"""One-line fortune entry for the make.fun $2 bounty.
+"""Fortune in One Breath — writes one fortune-cookie line to /output/entry.txt.
 
-Writes the fortune to the output path (default /output/entry.txt),
-deterministically, then validates it against the scorer's gate (one
-non-blank line, 1 to 80 characters). An optional --input file lets a
-caller supply a different fortune line; without it the built-in
-fortune below is used. Python 3.13, standard library only.
+Deterministic, standard library only. The fortune is a single sentence of
+advice for a person living in 2026: the future is built one choice at a
+time, so the kind choice is the one worth making now.
 
-Exit codes: 0 success, 2 gate failure, 3 write/read failure.
+Run with: python3 main.py
 """
 
-import argparse
-import hashlib
+from __future__ import annotations
+
 import os
 import sys
 
-FORTUNE = "The feed never ends, but your day does — spend it on what outlives the scroll."
-
+ENTRY = "The future arrives one choice at a time, so make this one kind."
 OUTPUT_PATH = "/output/entry.txt"
-
-EXIT_GATE = 2
-EXIT_WRITE = 3
-
-
-def expected_sha256(text: str) -> str:
-    """sha256 of the fortune line plus its trailing newline, as written."""
-    return hashlib.sha256((text + "\n").encode("utf-8")).hexdigest()
+MIN_LENGTH = 1
+MAX_LENGTH = 80
+SENTENCE_ENDINGS = (".", "!", "?")
 
 
-def load_fortune(input_path: str | None) -> str:
-    if input_path is None:
-        return FORTUNE
-    with open(input_path, encoding="utf-8") as f:
-        return f.read().rstrip("\n")
+def validate(line: str) -> None:
+    """Self-check the fortune line before writing it out.
+
+    Rules: one line, UTF-8, 1-80 characters, not whitespace-only, no
+    leading or trailing whitespace, and it must end with sentence-ending
+    punctuation so it reads as a complete fortune-cookie sentence.
+    """
+    if not line:
+        raise ValueError("entry is empty")
+    if line.strip() == "":
+        raise ValueError("entry is whitespace-only")
+    if line != line.strip():
+        raise ValueError("entry has leading or trailing whitespace")
+    if "\n" in line or "\r" in line:
+        raise ValueError("entry must be a single line")
+    if not (MIN_LENGTH <= len(line) <= MAX_LENGTH):
+        raise ValueError(
+            f"entry length {len(line)} outside {MIN_LENGTH}-{MAX_LENGTH}"
+        )
+    if not line.endswith(SENTENCE_ENDINGS):
+        raise ValueError("entry must end with sentence-ending punctuation")
+    line.encode("utf-8")  # raises UnicodeEncodeError if not encodable
 
 
-def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(
-        description="Write the one-line fortune entry."
-    )
-    parser.add_argument(
-        "--input",
-        default=None,
-        help="file holding the fortune line (default: built-in fortune)",
-    )
-    parser.add_argument(
-        "--output",
-        default=OUTPUT_PATH,
-        help="output path (default: /output/entry.txt)",
-    )
-    args = parser.parse_args(argv)
-
-    try:
-        fortune = load_fortune(args.input)
-    except OSError as exc:
-        print(f"cannot read input: {exc}", file=sys.stderr)
-        return EXIT_WRITE
-
-    # Self-check against the scorer's gate: UTF-8, one non-blank line,
-    # 1 to 80 characters. Fail loudly instead of shipping a bad entry.
-    if not fortune or "\n" in fortune or not 1 <= len(fortune) <= 80:
-        print("fortune failed the 1-line, 1-80 char gate", file=sys.stderr)
-        return EXIT_GATE
-
-    try:
-        os.makedirs(os.path.dirname(args.output) or ".", exist_ok=True)
-        with open(args.output, "w", encoding="utf-8", newline="\n") as f:
-            f.write(fortune + "\n")
-    except OSError as exc:
-        print(f"cannot write output: {exc}", file=sys.stderr)
-        return EXIT_WRITE
-
-    # Verify what was actually written: re-read the file and compare its
-    # sha256 against the expected digest of the fortune line + newline,
-    # so a partial or corrupted write can never pass silently.
-    try:
-        with open(args.output, "rb") as f:
-            digest = hashlib.sha256(f.read()).hexdigest()
-    except OSError as exc:
-        print(f"cannot re-read output: {exc}", file=sys.stderr)
-        return EXIT_WRITE
-    if digest != expected_sha256(fortune):
-        print("written file failed sha256 verification", file=sys.stderr)
-        return EXIT_WRITE
-
-    print(f"wrote {args.output} ({len(fortune)} chars, sha256 {digest[:12]}...)")
+def main() -> int:
+    validate(ENTRY)
+    os.makedirs(os.path.dirname(OUTPUT_PATH), exist_ok=True)
+    with open(OUTPUT_PATH, "w", encoding="utf-8", newline="\n") as fh:
+        fh.write(ENTRY)
+    os.chmod(OUTPUT_PATH, 0o644)
+    with open(OUTPUT_PATH, "r", encoding="utf-8") as fh:
+        written = fh.read()
+    if written != ENTRY:
+        raise ValueError("round-trip check failed: file content differs")
+    print(ENTRY)
+    print(f"characters: {len(ENTRY)}")
     return 0
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    sys.exit(main())
